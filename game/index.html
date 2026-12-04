@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vela Survey — a space exploration game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; background: #04060f; height: 100%; overflow: hidden; }
+  #game { display: block; margin: 0 auto; background: #04060f; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 6px; text-align: center;
+    color: #5f7089; font: 12px/1.4 system-ui, sans-serif; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="720"></canvas>
+<div id="hint">WASD / arrows — thrust &nbsp;·&nbsp; click — set course &nbsp;·&nbsp; E — scan / dock &nbsp;·&nbsp; Space — mine ore &nbsp;·&nbsp; Enter — begin &nbsp;·&nbsp; R — restart</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
