@@ -27,6 +27,10 @@ export const SCAN_RANGE = 170;
 export const SCAN_TIME = 3.0; // seconds of steady scanning
 export const SURVEY_PER_PLANET = 100;
 
+// The pilot's helpers: how far from the frame's edge the compass arrow
+// is allowed to sit when the next world is off-screen.
+export const COMPASS_MARGIN = 30;
+
 export const MINE_RANGE = 70;
 export const MINE_RATE = 2; // ore per second while mining
 
