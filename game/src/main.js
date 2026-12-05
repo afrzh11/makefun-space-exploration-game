@@ -9,6 +9,7 @@ import { newScanState, aimScan, updateScan } from './scan.js';
 import { drawGame } from './render.js';
 import { sfx } from './audio.js';
 import { applyShot } from './shots.js';
+import { createParticles } from './particles.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -31,9 +32,9 @@ const state = {
   prompt: '',
   score: 0,
   endReason: '',
-  trail: [],
-  sparks: [],
-  banner: null,
+  // All the moving air — engine trail, mining sparks, discovery
+  // banners — lives in one particles store, not scattered on state.
+  fx: createParticles(),
 };
 
 function formatClock(seconds) {
@@ -65,9 +66,7 @@ function resetGame() {
   state.endReason = '';
   state.message = '';
   state.prompt = '';
-  state.trail = [];
-  state.sparks = [];
-  state.banner = null;
+  state.fx.clear();
   state.mode = 'title';
   addLog('Kestrel launched from Relay Halcyon. Eight worlds to chart.');
 }
@@ -139,18 +138,25 @@ const input = createInput(canvas, {
         const d = Math.hypot(dx, dy) || 1;
         state.waypoint = { x: p.x - (dx / d) * (p.radius + 60), y: p.y - (dy / d) * (p.radius + 60) };
         if (!p.scanned) aimScan(state.scan, p, 'planet');
+        sfx.waypoint();
         return;
       }
     }
     for (const s of state.world.stations) {
       if (Math.hypot(s.x - w.x, s.y - w.y) < 60) {
         state.waypoint = { x: s.x - 80, y: s.y + 40 };
+        sfx.waypoint();
         return;
       }
     }
     state.waypoint = w;
+    sfx.waypoint();
   },
 });
+
+// The renderer needs the mouse for its hover tooltip, so the input
+// object rides on state once it exists.
+state.input = input;
 
 function updatePrompt() {
   const ship = state.ship;
@@ -198,52 +204,21 @@ function frame(now) {
     if (event === 'pod') sfx.pickup();
     if (updateMining(ship, state.world, input.keys, dt, addLog) === 'mining') {
       // Gold sparks fly off the rock face while the laser chews ore.
-      if (frames % 6 === 0) {
-        for (let i = 0; i < 3; i++) {
-          state.sparks.push({
-            x: ship.x + Math.cos(ship.angle) * 20,
-            y: ship.y + Math.sin(ship.angle) * 20,
-            vx: (Math.random() - 0.5) * 220,
-            vy: (Math.random() - 0.5) * 220,
-            life: 0.5,
-          });
-        }
-      }
+      if (frames % 6 === 0) state.fx.emitSparks(ship);
       if (frames % 30 === 0) sfx.pickup();
     }
     const scanEvent = updateScan(state.scan, ship, state.world, dt, addLog, (kind, name) => {
       // A discovery lands: a big banner, not just a log line.
-      if (kind === 'planet') {
-        state.banner = { text: `${name.toUpperCase()} CHARTED`, sub: '+100 survey — the sector map grows.', t: 3 };
-      } else {
-        state.banner = { text: 'ANOMALY CHARTED', sub: '+40 survey, +10 credits.', t: 3 };
-      }
+      state.fx.showBanner(kind, name);
       sfx.discovery();
     });
     if (scanEvent === 'scanning' && frames % 45 === 0) sfx.scanTick();
     updatePrompt();
 
-    // The thrust trail follows the ship's tail and fades fast.
-    if (ship.thrusting) {
-      state.trail.push({
-        x: ship.x - Math.cos(ship.angle) * 20,
-        y: ship.y - Math.sin(ship.angle) * 20,
-        life: 0.6,
-      });
-      if (state.trail.length > 42) state.trail.shift();
-    }
-    for (const t of state.trail) t.life -= dt * 1.6;
-    state.trail = state.trail.filter((t) => t.life > 0);
-    for (const s of state.sparks) {
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      s.life -= dt * 2;
-    }
-    state.sparks = state.sparks.filter((s) => s.life > 0);
-    if (state.banner) {
-      state.banner.t -= dt;
-      if (state.banner.t <= 0) state.banner = null;
-    }
+    // The thrust trail follows the ship's tail and fades fast; the
+    // particles store ages everything in one tick.
+    if (ship.thrusting) state.fx.emitTrail(ship);
+    state.fx.tick(dt);
 
     // Arrival clears the waypoint.
     if (state.waypoint && Math.hypot(state.waypoint.x - ship.x, state.waypoint.y - ship.y) < 26) {
