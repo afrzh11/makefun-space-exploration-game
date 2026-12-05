@@ -11,14 +11,7 @@ export function applyShot(state, name) {
   // A short thrust trail behind the ship, so a frozen shot still reads
   // as a ship in motion.
   function seedTrail() {
-    state.trail = [];
-    for (let i = 1; i <= 14; i++) {
-      state.trail.push({
-        x: ship.x - Math.cos(ship.angle) * 20 * i,
-        y: ship.y - Math.sin(ship.angle) * 20 * i,
-        life: 0.6 - i * 0.04,
-      });
-    }
+    state.fx.seedTrail(ship);
   }
 
   if (name === 'cover') {
