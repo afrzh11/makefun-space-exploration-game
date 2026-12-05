@@ -34,14 +34,30 @@ const STATION_DEFS = [
 export function buildWorld(seed) {
   const rand = mulberry32(seed);
 
-  // Three layers of background stars for parallax depth.
+  // Six soft nebula clouds drift behind the stars — the sector's colour.
+  const nebulaColors = ['#2a3a7a', '#5a2a5a', '#1c5a4a', '#6b3a1c', '#3a2a6b', '#4a1c3a'];
+  const nebulae = [];
+  for (let i = 0; i < 6; i++) {
+    nebulae.push({
+      x: range(rand, 200, 2400), y: range(rand, 150, 1650),
+      r: range(rand, 280, 540), color: nebulaColors[i % nebulaColors.length],
+    });
+  }
+
+  // Three layers of background stars for parallax depth. A few of them
+  // are bright hero stars with a cross flare; the rest are dust.
+  const starColors = ['#cfe4ff', '#ffe9c4', '#ffd9d9', '#d8f0fa', '#e8d8ff'];
   const stars = [];
   for (let layer = 0; layer < 3; layer++) {
     for (let i = 0; i < 90 - layer * 20; i++) {
+      const hero = layer === 0 && i % 17 === 0;
       stars.push({
         x: rand() * WORLD_W, y: rand() * WORLD_H,
-        layer, size: 0.6 + rand() * (1.6 - layer * 0.4),
-        bright: 0.35 + rand() * 0.65,
+        layer, size: hero ? 2.4 + rand() * 0.8 : 0.6 + rand() * (1.6 - layer * 0.4),
+        bright: hero ? 1 : 0.35 + rand() * 0.65,
+        color: starColors[Math.floor(rand() * starColors.length)],
+        twinkle: rand() * Math.PI * 2,
+        hero,
       });
     }
   }
@@ -96,7 +112,7 @@ export function buildWorld(seed) {
     { x: 2280, y: 900, name: 'Derelict Probe', found: false },
   ];
 
-  return { stars, planets, stations, asteroids, pods, anomalies, seed };
+  return { stars, nebulae, planets, stations, asteroids, pods, anomalies, seed };
 }
 
 // The nearest unscanned planet inside scan range of a point, or null.
