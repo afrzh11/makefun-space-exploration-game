@@ -5,7 +5,7 @@
 // minimap, and the title, surveyed and game-over screens. One canvas,
 // drawn every frame.
 import { VIEW_W, VIEW_H, WORLD_W, WORLD_H, SHIP_RADIUS } from './config.js';
-import { drawRoute, drawHover } from './route.js';
+import { drawRoute, drawHover, drawCompass, drawBeltWarning } from './route.js';
 
 // A small deterministic hash: the same planet always draws the same
 // craters, bands and swirls, whatever the seed.
@@ -750,6 +750,8 @@ export function drawGame(ctx, state) {
   }
   drawWaypoint(ctx, state);
   drawRoute(ctx, state);
+  drawCompass(ctx, state);
+  drawBeltWarning(ctx, state);
   state.fx.paintUnder(ctx, cam);
   drawShip(ctx, state.ship, cam, state.time);
   state.fx.paintOver(ctx, cam);
