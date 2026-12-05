@@ -1,10 +1,11 @@
 // Vela Survey — the pilot's helpers drawn over the sector: a dotted
 // route from the Kestrel through the active waypoint to the next
 // uncharted world (or the nearest station when the tank is nearly dry),
-// with a distance and an arrival estimate, plus a tooltip naming
-// whatever the mouse hovers over. Both are pure drawing over state;
-// neither one steers the ship.
-import { VIEW_W, VIEW_H } from './config.js';
+// with a distance and an arrival estimate, an edge compass when that
+// world is off-screen, a belt warning inside the rocks, plus a tooltip
+// naming whatever the mouse hovers over. All of them are pure drawing
+// over state; none of them steers the ship.
+import { VIEW_W, VIEW_H, COMPASS_MARGIN } from './config.js';
 
 // The next world the survey still owes: the closest planet whose scan
 // is not done yet, or null when the sector is fully charted.
@@ -88,6 +89,69 @@ export function drawRoute(ctx, state) {
   ctx.fillRect(lx - w / 2, ly - 22, w, 17);
   ctx.fillStyle = lowFuel ? '#e05252' : '#6ee7ff';
   ctx.fillText(label, lx, ly - 9);
+}
+
+// When the next uncharted world lies off-screen, an arrow at the
+// frame's edge points at it, so the pilot never has to guess which way
+// to fly. On screen already, the route line and the planet's own label
+// say where it is, so the compass stays out of the way.
+export function drawCompass(ctx, state) {
+  if (state.mode !== 'playing') return;
+  const ship = state.ship;
+  const cam = state.camera;
+  const target = nextWorld(state.world, ship);
+  if (!target) return;
+  const tx = target.x - cam.x;
+  const ty = target.y - cam.y;
+  if (tx > 40 && tx < VIEW_W - 40 && ty > 80 && ty < VIEW_H - 80) return;
+  const cx = Math.max(COMPASS_MARGIN, Math.min(VIEW_W - COMPASS_MARGIN, tx));
+  const cy = Math.max(80, Math.min(VIEW_H - COMPASS_MARGIN, ty));
+  const angle = Math.atan2(ty - cy, tx - cx);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(110, 231, 255, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(14, 0);
+  ctx.lineTo(-8, -7);
+  ctx.lineTo(-8, 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  ctx.font = 'bold 11px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6ee7ff';
+  ctx.fillText(target.name, cx, cy + 26);
+}
+
+// The belt is a rough ring of rocks; when the Kestrel flies inside its
+// bounds, a small warning tag hangs above the prompt line, so a
+// careless pilot knows the rocks — not the fuel — are the risk now.
+export function drawBeltWarning(ctx, state) {
+  if (state.mode !== 'playing') return;
+  const rocks = state.world.asteroids;
+  if (!rocks || rocks.length === 0) return;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const r of rocks) {
+    if (r.x < minX) minX = r.x;
+    if (r.x > maxX) maxX = r.x;
+    if (r.y < minY) minY = r.y;
+    if (r.y > maxY) maxY = r.y;
+  }
+  const ship = state.ship;
+  const inside = ship.x > minX && ship.x < maxX && ship.y > minY && ship.y < maxY;
+  if (!inside) return;
+  const label = 'ASTEROID BELT — watch the rocks';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  const w = ctx.measureText(label).width + 16;
+  ctx.fillStyle = 'rgba(4, 8, 18, 0.8)';
+  ctx.fillRect(VIEW_W / 2 - w / 2, VIEW_H - 84, w, 18);
+  ctx.fillStyle = '#ffc46b';
+  ctx.fillText(label, VIEW_W / 2, VIEW_H - 71);
 }
 
 // Whatever sits under the mouse gets a name tag: planet or station,
