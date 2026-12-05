@@ -37,7 +37,7 @@ export function updateScan(scan, ship, world, dt, log, onDiscovery) {
     ship.survey += 40;
     ship.credits += 10;
     log(`Anomaly charted — ${t.name}: +40 survey, +10 credits.`);
-    onDiscovery('anomaly');
+    onDiscovery('anomaly', t.name);
     return 'discovery';
   }
 
@@ -51,6 +51,6 @@ export function updateScan(scan, ship, world, dt, log, onDiscovery) {
     ship.credits += t.bonus;
     log(`Scanned ${t.name} (${t.type}): +${SURVEY_PER_PLANET} survey, +${t.bonus} credits in samples. ${t.blurb}`);
   }
-  onDiscovery('planet');
+  onDiscovery('planet', t.name);
   return 'discovery';
 }
