@@ -26,7 +26,7 @@ Scan all 8 planets to complete the survey. Fuel pods drift near the belt when th
 
 ## Screenshots
 
-![Launch](screenshots/1-launch.jpg)
+![Cover — scanning Aurelia](screenshots/1-cover.jpg)
 ![Flight](screenshots/2-flight.jpg)
 ![Scanning](screenshots/3-scan.jpg)
 ![Almost charted](screenshots/4-survey.jpg)
