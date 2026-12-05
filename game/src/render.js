@@ -5,6 +5,7 @@
 // minimap, and the title, surveyed and game-over screens. One canvas,
 // drawn every frame.
 import { VIEW_W, VIEW_H, WORLD_W, WORLD_H, SHIP_RADIUS } from './config.js';
+import { drawRoute, drawHover } from './route.js';
 
 // A small deterministic hash: the same planet always draws the same
 // craters, bands and swirls, whatever the seed.
@@ -323,30 +324,6 @@ function drawStation(ctx, s, cam, time) {
   }
 }
 
-function drawTrail(ctx, state) {
-  for (const t of state.trail) {
-    ctx.globalAlpha = Math.max(0, t.life) * 0.55;
-    ctx.fillStyle = '#9fd8ff';
-    ctx.beginPath();
-    ctx.arc(t.x - state.camera.x, t.y - state.camera.y, 1 + t.life * 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-}
-
-function drawSparks(ctx, state) {
-  for (const s of state.sparks) {
-    ctx.globalAlpha = Math.max(0, s.life);
-    ctx.strokeStyle = '#ffc46b';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(s.x - state.camera.x, s.y - state.camera.y);
-    ctx.lineTo(s.x - state.camera.x - s.vx * 0.05, s.y - state.camera.y - s.vy * 0.05);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-}
-
 function drawShip(ctx, ship, cam, time) {
   const x = ship.x - cam.x;
   const y = ship.y - cam.y;
@@ -627,10 +604,12 @@ function drawWaypoint(ctx, state) {
   ctx.lineTo(x, y + 14);
   ctx.stroke();
   if (d > 60) {
+    // Below the crosshair: the route label rides the leg above it,
+    // and the two must not sit on top of each other.
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffc46b';
-    ctx.fillText(`${Math.round(d / 10) * 10} km`, x, y - 18);
+    ctx.fillText(`${Math.round(d / 10) * 10} km`, x, y + 32);
   }
 }
 
@@ -640,24 +619,6 @@ function drawPrompt(ctx, state) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffe9a8';
   ctx.fillText(state.prompt, VIEW_W / 2, VIEW_H - 44);
-}
-
-// A discovery lands as a big banner across the middle of the screen.
-function drawBanner(ctx, state) {
-  const b = state.banner;
-  if (!b || b.t <= 0) return;
-  const alpha = Math.min(1, b.t);
-  ctx.globalAlpha = alpha;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#8ad18a';
-  ctx.font = 'bold 40px system-ui, sans-serif';
-  ctx.fillText(b.text, VIEW_W / 2, 300);
-  if (b.sub) {
-    ctx.fillStyle = '#ffe9a8';
-    ctx.font = 'bold 18px system-ui, sans-serif';
-    ctx.fillText(b.sub, VIEW_W / 2, 332);
-  }
-  ctx.globalAlpha = 1;
 }
 
 function drawOverlay(ctx, state) {
@@ -788,14 +749,15 @@ export function drawGame(ctx, state) {
     ctx.fillText('?', x, y + 4);
   }
   drawWaypoint(ctx, state);
-  drawTrail(ctx, state);
+  drawRoute(ctx, state);
+  state.fx.paintUnder(ctx, cam);
   drawShip(ctx, state.ship, cam, state.time);
-  drawSparks(ctx, state);
+  state.fx.paintOver(ctx, cam);
   drawScanBeam(ctx, state);
   drawHud(ctx, state);
   drawLog(ctx, state);
   drawMinimap(ctx, state);
   drawPrompt(ctx, state);
-  drawBanner(ctx, state);
+  drawHover(ctx, state);
   if (state.mode !== 'playing') drawOverlay(ctx, state);
 }
