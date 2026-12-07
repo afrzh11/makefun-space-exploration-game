@@ -68,7 +68,7 @@ function resetGame() {
   state.prompt = '';
   state.fx.clear();
   state.mode = 'title';
-  addLog('Kestrel launched from Relay Halcyon. Eight worlds to chart.');
+  addLog('Kestrel launched from Relay Halcyon.');
 }
 
 function startGame() {
