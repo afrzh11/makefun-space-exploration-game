@@ -34,10 +34,10 @@ const STATION_DEFS = [
 export function buildWorld(seed) {
   const rand = mulberry32(seed);
 
-  // Six soft nebula clouds drift behind the stars — the sector's colour.
-  const nebulaColors = ['#2a3a7a', '#5a2a5a', '#1c5a4a', '#6b3a1c', '#3a2a6b', '#4a1c3a'];
+  // Eight soft nebula clouds drift behind the stars — the sector's colour.
+  const nebulaColors = ['#2a3a7a', '#5a2a5a', '#1c5a4a', '#6b3a1c', '#3a2a6b', '#4a1c3a', '#7a3a6b', '#2a6b7a'];
   const nebulae = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     nebulae.push({
       x: range(rand, 200, 2400), y: range(rand, 150, 1650),
       r: range(rand, 280, 540), color: nebulaColors[i % nebulaColors.length],
@@ -49,7 +49,7 @@ export function buildWorld(seed) {
   const starColors = ['#cfe4ff', '#ffe9c4', '#ffd9d9', '#d8f0fa', '#e8d8ff'];
   const stars = [];
   for (let layer = 0; layer < 3; layer++) {
-    for (let i = 0; i < 90 - layer * 20; i++) {
+    for (let i = 0; i < 120 - layer * 20; i++) {
       const hero = layer === 0 && i % 17 === 0;
       stars.push({
         x: rand() * WORLD_W, y: rand() * WORLD_H,
