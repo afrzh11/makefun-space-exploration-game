@@ -22,7 +22,11 @@ for (const shot of shots) {
   const url = `http://localhost:8080/${shot.query}`;
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__shotReady === true, { timeout: 30000 });
-  await page.waitForTimeout(400);
+  // Capture on the next frame after the third is drawn: the staged
+  // ship has barely moved, so the framing is exactly the one the shot
+  // staged. A longer wait lets the autopilot drift the ship (and the
+  // camera with it) tens of pixels off the staged frame.
+  await page.waitForTimeout(60);
   const out = `/home/hatch/workspace/makefun-space-exploration-game/screenshots/${shot.name}`;
   await page.screenshot({ path: out, type: 'jpeg', quality: 82 });
   const size = statSync(out).size;
