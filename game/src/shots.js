@@ -1,12 +1,21 @@
 // Vela Survey — staged states for the entry's screenshots. Each shot is
 // a real render of the game's own code, frozen at a moment that shows
-// the game at its best: the cover (a scan in progress by Aurelia's
-// rings), a flight, a scan, and a sector almost fully charted. The game
-// reads ?shot=<name>&seed=1.
+// the game at its best: the cover (two worlds, two stations and the
+// belt in one frame), a flight past the ringed giant, a scan of the
+// storm world, and a sector almost fully charted. The game reads
+// ?shot=<name>&seed=1.
 export function applyShot(state, name) {
   const ship = state.ship;
   const world = state.world;
   const addLog = state.addLog;
+
+  // Stamp a log line at a chosen mission time, so the clock reads
+  // lived-in (06:12) instead of 00:00 in every staged shot. The HUD
+  // clock follows the last time set here.
+  function logAt(seconds, text) {
+    state.time = seconds;
+    addLog(text);
+  }
 
   // A short thrust trail behind the ship, so a frozen shot still reads
   // as a ship in motion.
@@ -15,15 +24,17 @@ export function applyShot(state, name) {
   }
 
   if (name === 'cover') {
-    // The cover: the richest single frame — the Kestrel sweeping past
-    // Aurelia's rings with the scan beam live, HUD, log and sector map
-    // all on screen at once.
+    // The cover: the densest single frame — Caldera's barren rock
+    // mid-scan, Ivo's storm giant and Relay Halcyon in the same view,
+    // Depot Meridian and the belt below, the Kestrel big at centre
+    // with its trail, HUD, objective banner, log and sector map all
+    // on screen at once.
     state.mode = 'playing';
-    const p = world.planets[2];
-    ship.x = p.x - 260;
-    ship.y = p.y + 150;
-    ship.vx = 130;
-    ship.vy = -30;
+    const p = world.planets[6]; // Caldera
+    ship.x = 1200;
+    ship.y = 800;
+    ship.vx = 0;
+    ship.vy = 0;
     ship.angle = Math.atan2(p.y - ship.y, p.x - ship.x);
     ship.thrusting = true;
     ship.fuel = 71;
@@ -37,14 +48,14 @@ export function applyShot(state, name) {
     world.planets[4].scanned = true;
     state.scan.target = p;
     state.scan.kind = 'planet';
-    state.scan.progress = 0.65;
-    state.waypoint = { x: p.x - 90, y: p.y + 40 };
+    state.scan.progress = 0.85;
+    state.waypoint = { x: p.x - 100, y: p.y + 30 };
     seedTrail();
-    addLog('Scanned Thalassa (Ocean World): +100 survey, +12 ore samples.');
-    addLog('Scanned Vesper (Desert World): +100 survey, +10 ore samples.');
-    addLog('Scanned Nerida (Ice World): +100 survey, +18 credits in samples.');
-    addLog('Mined 9 ore from the belt — hold is filling up.');
-    addLog('Docked at Relay Halcyon: refuelled to full, -4 credits.');
+    logAt(362, 'Scanned Thalassa, Ocean World: +100 survey, +12 ore.');
+    logAt(365, 'Scanned Vesper, Desert World: +100 survey, +10 ore.');
+    logAt(368, 'Scanned Nerida, Ice World: +100 survey, +18 credits.');
+    logAt(370, 'Mined 9 ore from the belt — hold is filling up.');
+    logAt(372, 'Docked at Relay Halcyon: refuelled, -4 credits.');
     return;
   }
 
@@ -58,13 +69,16 @@ export function applyShot(state, name) {
   }
 
   if (name === 'flight') {
+    // Flight past the ringed giant: Aurelia hangs top-centre, Caldera
+    // and the belt fill the lower frame, a fuel pod drifts above —
+    // the Kestrel mid-route with its trail streaming behind it.
     state.mode = 'playing';
-    const p = world.planets[2];
-    ship.x = p.x - 300;
-    ship.y = p.y + 160;
-    ship.vx = 120;
-    ship.vy = -40;
-    ship.angle = -0.35;
+    const p = world.planets[2]; // Aurelia
+    ship.x = 1300;
+    ship.y = 560;
+    ship.vx = 0;
+    ship.vy = 0;
+    ship.angle = Math.atan2(p.y - ship.y, p.x - ship.x);
     ship.thrusting = true;
     ship.fuel = 78;
     ship.ore = 6;
@@ -74,19 +88,23 @@ export function applyShot(state, name) {
     world.planets[0].scanned = true;
     state.waypoint = { x: p.x - 90, y: p.y + 40 };
     seedTrail();
-    addLog('Scanned Thalassa (Ocean World): +100 survey, +12 ore samples.');
-    addLog('Mined 6 ore from the belt — hold is filling up.');
+    logAt(271, 'Scanned Thalassa, Ocean World: +100 survey, +12 ore.');
+    logAt(280, 'Mined 6 ore from the belt — hold is filling up.');
     return;
   }
 
   if (name === 'scan') {
+    // The scan: the Kestrel holding steady on Ivo, the storm world,
+    // beam live and pulse rings answering, with Nerida, Relay Halcyon
+    // and two fuel pods in the same frame.
     state.mode = 'playing';
-    const p = world.planets[1];
-    ship.x = p.x - 150;
-    ship.y = p.y + 60;
+    const p = world.planets[7]; // Ivo
+    ship.x = 1550;
+    ship.y = 1030;
     ship.vx = 0;
     ship.vy = 0;
     ship.angle = Math.atan2(p.y - ship.y, p.x - ship.x);
+    ship.thrusting = true;
     ship.fuel = 64;
     ship.ore = 11;
     ship.credits = 41;
@@ -96,21 +114,29 @@ export function applyShot(state, name) {
     world.planets[3].scanned = true;
     state.scan.target = p;
     state.scan.kind = 'planet';
-    state.scan.progress = 0.65;
-    addLog('Scanned Thalassa (Ocean World): +100 survey, +12 ore samples.');
-    addLog('Scanned Vesper (Desert World): +100 survey, +10 ore samples.');
-    addLog('Docked at Relay Halcyon: refuelled to full, -4 credits.');
+    state.scan.progress = 0.5;
+    state.waypoint = { x: p.x - 100, y: p.y + 30 };
+    seedTrail();
+    logAt(312, 'Scanned Thalassa, Ocean World: +100 survey, +12 ore.');
+    logAt(320, 'Scanned Vesper, Desert World: +100 survey, +10 ore.');
+    logAt(327, 'Docked at Relay Halcyon: refuelled, -4 credits.');
     return;
   }
 
   if (name === 'survey') {
+    // Seven of eight worlds charted: the Kestrel by Relay Halcyon,
+    // Ivo the last uncharted world waiting out east, the belt and
+    // both stations in frame, the log full of finished surveys.
+    // (The ship sits clear of the fuel pod at (1208, 851), so the
+    // staged frame stays exactly as staged — no mid-shot pickup.)
     state.mode = 'playing';
     const station = world.stations[0];
-    ship.x = station.x - 180;
-    ship.y = station.y - 130;
-    ship.vx = 40;
-    ship.vy = -10;
+    ship.x = 1180;
+    ship.y = 790;
+    ship.vx = 0;
+    ship.vy = 0;
     ship.angle = 0.2;
+    ship.thrusting = true;
     ship.fuel = 82;
     ship.ore = 18;
     ship.credits = 86;
@@ -118,12 +144,13 @@ export function applyShot(state, name) {
     ship.surveyed = 7;
     world.planets.forEach((p, i) => { if (i !== 7) p.scanned = true; });
     state.waypoint = { x: world.planets[7].x - 100, y: world.planets[7].y + 30 };
-    addLog('Scanned Aurelia (Ringed Giant): +100 survey, +20 credits.');
-    addLog('Scanned Ostrum (Jungle World): +100 survey, +22 credits.');
-    addLog('Anomaly charted — Derelict Probe: +40 survey, +10 credits.');
-    addLog('Scanned Nerida (Ice World): +100 survey, +18 credits.');
-    addLog('Docked at Depot Meridian: sold 14 ore for 42 credits.');
-    addLog('One world left — Ivo, the Storm World, waits out east.');
+    seedTrail();
+    logAt(658, 'Scanned Aurelia, Ringed Giant: +100 survey, +20 credits.');
+    logAt(664, 'Scanned Ostrum, Jungle World: +100 survey, +22 credits.');
+    logAt(669, 'Anomaly charted — Derelict Probe: +40 survey, +10 credits.');
+    logAt(673, 'Scanned Nerida, Ice World: +100 survey, +18 credits.');
+    logAt(677, 'Docked at Depot Meridian: sold 14 ore for 42 credits.');
+    logAt(680, 'One world left — Ivo, the Storm World, waits out east.');
     return;
   }
 
